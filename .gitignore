@@ -8,3 +8,14 @@ runs/
 *.sbatch
 *.log
 .env*
+
+# Local connection details and Slurm monitoring artifacts
+/private/
+/snapshots/
+batch.json
+cluster.json
+*.snapshot.json
+submission.json
+submission.lock/
+*.pem
+*.key

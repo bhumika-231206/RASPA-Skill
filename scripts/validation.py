@@ -52,6 +52,20 @@ def verify(text, c, job, sites, types):
     check(done and once(r"Final state after (\d+) cycles", tail) == str(c["cycles"]),
           "incomplete production")
     actual_settings(header, c, job, sites, types)
+    metrics, flags = statistics(tail, c, job)
+    return dict(seed=int(once(r"^Random seed: (\d+)", header)),
+                state="review" if flags else "checked", flags=flags, metrics=metrics)
+
+
+def widom_mean(values, temperature):
+    # Equal-weight blocks of mu_ex/kB in K. Average the insertion weights.
+    lowest = min(values)
+    weights = [math.exp((lowest-x)/temperature) for x in values]
+    return lowest - temperature * math.log(math.fsum(weights)/len(weights))
+
+
+def statistics(tail, c, job):
+    """Evaluate selected final statistics independently of run completion checks."""
     results, flags = {}, []
 
     def measure(block, name, label, unit, signed=False):
@@ -61,18 +75,42 @@ def verify(text, c, job, sites, types):
         results[name] = dict(value=value, error=error, unit=unit)
         if value == 0 or error > abs(value)*c["max_relative_error"]:
             flags.append(name + ": unresolved or high relative error")
+        metric = results[name]
+        metric["relative_error"] = error/abs(value) if value else None
         if signed:
-            return
+            if "Widom insertion chemical potential" not in block:
+                return
+            block = block.split("Widom insertion chemical potential")[-1]
         prefix = re.split(label, block, maxsplit=1)[0]
         rows = re.findall(r"Block\[\s*(\d+)\]\s+(\S+)", prefix)
         values = [number(float(x), name) for i, x in rows]
         check([int(i) for i, x in rows] == list(range(len(rows))) and len(rows) >= 4,
               name + " incomplete block series")
-        check(min(values) >= 0, name + " negative block")
+        check(signed or min(values) >= 0, name + " negative block")
         n = len(values)//2
-        mean = sum(values)/len(values)
-        if abs(sum(values[:n])-sum(values[-n:])) > n*mean*c["max_relative_error"]:
+        def average(seq):
+            if signed:
+                return widom_mean(seq, c["temperature_K"])
+            return math.fsum(seq)/len(seq)
+
+        mean = average(values)
+        # Block series are in native units, unlike some reported averages.
+        target = value
+        if signed:
+            target = float(once(r"Excess chemical potential:\s+(\S+)\s+\+/-\s+\S+ \[K\]", block))
+            if not math.isclose(target*0.008314462618, value, rel_tol=1e-5, abs_tol=1e-10):
+                flags.append(name + ": inconsistent K and kJ/mol")
+        elif unit == "mol/kg-framework":
+            raw = re.findall(r"Abs\. loading average\s+(\S+)\s+\+/-\s+\S+ \[molecules/cell\]", block)
+            target = float(raw[0]) if raw else None
+        if target is not None and not math.isclose(mean, target, rel_tol=5e-6, abs_tol=1e-14):
+            flags.append(name + ": block mean mismatch")
+        delta = abs(average(values[:n])-average(values[-n:]))
+        metric.update(blocks=len(values), relative_drift=delta/abs(mean) if mean else None)
+        if delta > abs(mean)*c["max_relative_error"]:
             flags.append(name + ": early/late blocks differ")
+        if len(set(values)) == 1 and error == 0:
+            flags.append(name + ": no observed variation")
 
     if job["widom"]:
         henry = tail.split("Henry coefficient based on Rosenbluth weight:")[-1]
@@ -86,4 +124,4 @@ def verify(text, c, job, sites, types):
             check(parts[1::2].count(name) == 1, name + " loading")
             block = parts[2::2][parts[1::2].index(name)]
             measure(block, name, r"Abs\. loading average", "mol/kg-framework")
-    return dict(seed=int(once(r"^Random seed: (\d+)", header)), state="review" if flags else "checked", flags=flags, metrics=results)
+    return results, flags

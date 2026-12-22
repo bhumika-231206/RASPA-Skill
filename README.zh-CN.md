@@ -1,10 +1,10 @@
 # RASPA-Skill
 
-[English](README.md) · [输入规范](references/study.md) · [Slurm 与任务恢复](references/execution.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [输入规范](references/study.md) · [Slurm 与任务恢复](references/execution.md) · [SSH 监控](references/cluster.md) · [MIT 许可证](LICENSE)
 
 RASPA-Skill 用于审计 RASPA3 吸附模拟参数、准备高通量计算和核查输出。Agent 将研究需求整理成可复核的配置，Python 脚本负责校验、执行和记录。
 
-**当前是早期原型。** 已在本地用 RASPA 3.0.18 和合成数据完成试算，检查了 Slurm 脚本语法，并用本地并发进程测试任务领取。尚未验证真实集群性能和实际材料的计算准确性。
+**验证范围**　已在本地用 RASPA 3.0.18 和合成数据完成试算，并在真实 Slurm 队列上验证了只读监控。提交和故障处理使用模拟调度器测试。尚未评测集群吞吐量和真实材料预测的准确性。
 
 ## 无需超算的快速体验
 
@@ -42,6 +42,40 @@ RASPA_SMOKE=1 python3 -B -m unittest discover -s tests -v
 - **任务执行**。支持本地串行和 Slurm 单核工作进程数组，按剩余核数和作业名额的较小值限制数组大小。可参考历史耗时优先运行长任务。失败重试保留原始记录。
 - **结果复核**。核对实际位点电荷、分子几何、截断半径、温压、循环数、绝对吸附量、Henry 系数和超额化学势。遇到误差过大或前后分块差异较大的情况会标为 `review`。即使标为 `checked`，仍需独立判断收敛性。
 
-当前支持带电 P1 结构、刚性气体、平移截断的 Lorentz–Berthelot 力场、Ewald 静电和单位逸度系数。请先确认这些假设适用，再依据[输入规范](references/study.md)配置模型。命令行暂不自动登录 SSH、提交作业、生成材料排名或训练模型。
+当前支持带电 P1 结构、刚性气体、平移截断的 Lorentz–Berthelot 力场、Ewald 静电和单位逸度系数。请先确认这些假设适用，再依据[输入规范](references/study.md)配置模型。
 
-项目受 [raspa2-calc](https://github.com/Arobotmaster/raspa2-calc) 启发，独立实现脚本。仓库不附带 RASPA3、第三方力场或研究数据。提交问题时请使用合成或经授权可公开的样例，移除个人路径、凭据、作业编号和未发表结果。
+## 通过 SSH 监控 Slurm 作业
+
+[SSH 指南](references/cluster.md)提供两种配置示例，分别用于原生工作进程池，以及另设 GCMC 和 Widom 试跑数组的工作进程池。请先配置可信的 SSH 别名，将对应的 JSON 示例保存到仓库外的私有目录，再替换示例中的数组编号和路径。下列命令假设环境变量 `$PRIVATE_DIR` 指向该目录，SSH 别名为 `my-cluster`。
+
+```sh
+python3 -B scripts/cluster.py --host my-cluster monitor "$PRIVATE_DIR/batch.json" --save "$PRIVATE_DIR/first.snapshot.json"
+python3 -B scripts/cluster.py --host my-cluster monitor "$PRIVATE_DIR/batch.json" --previous "$PRIVATE_DIR/first.snapshot.json" --save "$PRIVATE_DIR/next.snapshot.json" --count 3 --interval 600
+```
+
+第一条命令保存一次快照。第二条命令对照前一次快照继续检查，最多采集三次，间隔十分钟。监控器核对任务领取记录和 Slurm 状态，限量抽读输出文件末尾，不会提交、取消或重试作业。若保存快照后返回退出码 2，请查看告警或缺失的调度信息。
+
+| 状态 | 核查重点 |
+| --- | --- |
+| `pending` | 尚未领取的任务可以在池内排队，不一定有独立的 Slurm 作业号。 |
+| `unconfirmed` | 调度信息不足，先查清作业状态，避免重复计算。 |
+| `interrupted` | 调度记录显示作业已终止，但任务缺少最终结果。请检查退出码和日志。 |
+| `review` | 使用结果前应复核统计误差、分块漂移和一致性检查。 |
+
+### 提交预检与独立重复计算
+
+对于**尚未使用的新计划**，请先将副本放到集群共享存储，按[提交指南](references/cluster.md#submit-a-new-native-plan)操作。独立入口 `scripts/submit.py` 默认只做预检。实际提交需要提供完整的清单哈希，脚本会创建锁，防止通过该命令重复提交。
+
+对两次输入完全相同、已完成的原生计算，可用匹配的脚本版本[比较独立重复计算](references/execution.md#compare-independent-runs)。
+
+```sh
+python3 -B scripts/replicas.py "$PRIVATE_DIR/run-a" "$PRIVATE_DIR/run-b"
+```
+
+工具会标记重复的随机种子、引擎二进制文件差异、单次计算中的告警及互不重叠的误差范围。对 Widom 结果，核验器按等长分块平均插入权重，并检查以 K 和 kJ/mol 表示的超额化学势是否一致。通过这些检查后，仍需独立判断科学收敛性。
+
+## 安全分享结果
+
+请将连接配置、账号、真实路径、作业编号、快照和未发表结果保存在仓库外。仅含元数据的快照也可能暴露任务信息。提交问题或合并请求时，请使用合成或明确获准公开的示例。
+
+项目受 [raspa2-calc](https://github.com/Arobotmaster/raspa2-calc) 启发，独立实现脚本。仓库不附带 RASPA3、第三方力场或研究数据。

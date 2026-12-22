@@ -20,6 +20,10 @@ Resolve `scripts/workflow.py` relative to this file. Use absolute paths for real
 3. Use [the execution guide](references/execution.md) for local runs, Slurm submission, monitoring, recovery and validation. Check existing jobs and remaining limits. Respect the authorized machine, budget and submission scope. Audit or plan requests stop before execution.
 4. Review pilot logs, actual charges, geometry, cutoffs and uncertainty before scaling up. For the full run, exclude completed pilots when preparing the next study or account for duplicate work explicitly. Never resubmit a live batch.
 
+## Monitor and diagnose
+
+Read [the SSH guide](references/cluster.md) before monitoring native runs or paired GCMC/Widom claim directories. For live read-only checks use only `cluster.py monitor` with connection options before the subcommand. Use fresh local snapshot paths and a bounded sample. Distinguish a queued task, an array worker, an interrupted claim and missing telemetry. Never infer permission to submit or retry from a request to monitor. For authorized new submissions use the separate preview and confirmation procedure. For independent native repeats see [replica comparison](references/execution.md#compare-independent-runs).
+
 ## Report evidence
 
 Summarize counts by state, reasons for failures, flagged observables, units, uncertainties and input provenance. Distinguish a finished simulation from evidence of convergence. Keep unresolved values out of rankings. State the pressure and feed for any mixture comparison. Preserve the original outputs when identifying downstream data, fitted models or plots needing review.

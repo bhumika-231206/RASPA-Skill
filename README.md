@@ -1,10 +1,10 @@
 # RASPA-Skill
 
-[中文说明](README.zh-CN.md) · [Study format](references/study.md) · [Slurm and recovery](references/execution.md) · [MIT](LICENSE)
+[中文说明](README.zh-CN.md) · [Study format](references/study.md) · [Slurm and recovery](references/execution.md) · [SSH monitoring](references/cluster.md) · [MIT](LICENSE)
 
 A research skill for auditing RASPA3 adsorption studies and running high-throughput GCMC and Widom calculations. An agent turns the request into a study specification. Python scripts check the inputs, build an isolated run, and compare the simulation output with the requested conditions.
 
-**Early prototype.** Tested locally with RASPA 3.0.18 on synthetic data. The Slurm script has been syntax-checked and the worker pool tested with local processes. Live cluster performance and scientific accuracy on real materials remain unvalidated.
+**Validation status.** Local tests cover RASPA 3.0.18 with synthetic inputs. Read-only monitoring has run against a live Slurm queue. Submission and fault handling have been tested with a simulated scheduler. Cluster throughput and the accuracy of material predictions have not been benchmarked.
 
 ## Try it without a cluster
 
@@ -46,8 +46,38 @@ Place this checkout under `~/.codex/skills/raspa-skill` to make [SKILL.md](SKILL
 
 Read the [input contract](references/study.md) before using your own models. The supported profile uses charged P1 frameworks, rigid guests, shifted Lorentz–Berthelot interactions, Ewald electrostatics and unit fugacity coefficients. A completed job can still require longer sampling. See [execution and validation](references/execution.md) for limitations.
 
-## Scope and contributions
+## Monitor Slurm jobs over SSH
 
-Current priorities include a live Slurm pilot, broader CIF support, independent convergence checks and reproducible benchmarking. The CLI does not automate SSH access, submit jobs, rank materials, or train models. Please use synthetic or explicitly redistributable examples in bug reports. Remove private paths, credentials, run identifiers and unpublished results.
+The [SSH guide](references/cluster.md) describes two supported layouts, a native worker pool and a pool with separate GCMC and Widom pilot arrays. Configure a trusted SSH alias, copy the appropriate JSON example into a private directory outside this checkout, and replace the example array IDs and paths. The commands below assume that directory is available as `$PRIVATE_DIR` and the alias is `my-cluster`.
+
+```sh
+python3 -B scripts/cluster.py --host my-cluster monitor "$PRIVATE_DIR/batch.json" --save "$PRIVATE_DIR/first.snapshot.json"
+python3 -B scripts/cluster.py --host my-cluster monitor "$PRIVATE_DIR/batch.json" --previous "$PRIVATE_DIR/first.snapshot.json" --save "$PRIVATE_DIR/next.snapshot.json" --count 3 --interval 600
+```
+
+The first command takes one snapshot. The second compares up to three more snapshots, ten minutes apart. The collector matches task claims with Slurm records and samples a bounded number of output tails. It never submits, cancels or retries jobs. Exit code 2 after saving a snapshot means an alert or incomplete scheduler data needs review.
+
+| Signal | What to check |
+| --- | --- |
+| `pending` | A task can wait inside the worker pool without its own Slurm job ID. |
+| `unconfirmed` | Scheduler evidence is missing. Check the job before considering a retry. |
+| `interrupted` | Accounting reports a terminal state but the task lacks a final result. Inspect the exit code and logs. |
+| `review` | Inspect uncertainties, block drift and consistency checks before using the result. |
+
+### Preview a submission or compare repeats
+
+For a **new, unused plan**, stage a copy on shared storage and follow the [submission guide](references/cluster.md#submit-a-new-native-plan). The separate `scripts/submit.py` command previews by default. Submission requires the full manifest hash and creates a lock to prevent duplicate requests through this command.
+
+For two completed native runs with identical inputs, use the matching skill version to [compare independent runs](references/execution.md#compare-independent-runs).
+
+```sh
+python3 -B scripts/replicas.py "$PRIVATE_DIR/run-a" "$PRIVATE_DIR/run-b"
+```
+
+The comparison flags repeated seeds, different engine binaries, within-run warnings and nonoverlapping reported error ranges. For Widom simulations, the validator averages insertion weights across equal-length blocks and checks the reported excess chemical potential in both K and kJ/mol. A consistent result still needs a scientific convergence assessment.
+
+## Sharing results safely
+
+Keep connection settings, account names, real paths, job identifiers, snapshots and unpublished outputs outside the repository. Even a metadata-only snapshot can identify a run. Use synthetic or explicitly redistributable examples in issues and pull requests.
 
 [raspa2-calc](https://github.com/Arobotmaster/raspa2-calc) inspired the workflow. This repository implements its own scripts and does not bundle [RASPA3](https://github.com/iRASPA/RASPA3), third-party force fields or research datasets.

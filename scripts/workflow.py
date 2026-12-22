@@ -49,6 +49,19 @@ def inventory(source, only):
     return dict(hashes=hashes, common=common, jobs=jobs)
 
 
+def batch_script(workers, minutes):
+    return f"""#!/bin/bash
+#SBATCH --array=0-{workers-1}
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --time={minutes}
+#SBATCH --output=logs/%A_%a.log
+set -euo pipefail
+cd "$SLURM_SUBMIT_DIR"
+exec python3 -B scripts/workflow.py worker .
+"""
+
+
 def prepare(args, manifest):
     workers = min(args.cpus, args.job_slots, len(manifest["jobs"]))
     check(workers > 0 and args.minutes > 0, "worker budgets and minutes must be positive")
@@ -79,16 +92,7 @@ def prepare(args, manifest):
         manifest["code"][name] = sha(target)
     save(run / "manifest.json", manifest)
     (run / "manifest.sha256").write_text(sha(run / "manifest.json") + "\n")
-    (run / "pool.sbatch").write_text(f"""#!/bin/bash
-#SBATCH --array=0-{workers-1}
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
-#SBATCH --time={args.minutes}
-#SBATCH --output=logs/%A_%a.log
-set -euo pipefail
-cd "$SLURM_SUBMIT_DIR"
-exec python3 -B scripts/workflow.py worker .
-""")
+    (run / "pool.sbatch").write_text(batch_script(workers, args.minutes))
     return dict(workers=workers, core_hours_upper_bound=manifest["core_hours_upper_bound"])
 
 
