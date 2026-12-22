@@ -1,0 +1,4 @@
+interface:
+  display_name: "RASPA-Skill"
+  short_description: "Audit RASPA3 inputs and plan Slurm screening runs"
+  default_prompt: "Use $raspa-skill to audit my RASPA3 study and prepare a pilot without submitting jobs."

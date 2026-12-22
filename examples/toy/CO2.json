@@ -1,0 +1,32 @@
+{
+  "CriticalTemperature": 304,
+  "CriticalPressure": 7400000,
+  "AcentricFactor": 0.22,
+  "Type": "rigid",
+  "pseudoAtoms": [
+    [
+      "Ot",
+      [
+        0,
+        0,
+        1.16
+      ]
+    ],
+    [
+      "Cc",
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "Ot",
+      [
+        0,
+        0,
+        -1.16
+      ]
+    ]
+  ]
+}

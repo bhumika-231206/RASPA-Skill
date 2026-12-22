@@ -1,0 +1,135 @@
+{
+  "PseudoAtoms": [
+    {
+      "name": "C",
+      "framework": true,
+      "print_to_output": true,
+      "element": "C",
+      "print_as": "C",
+      "mass": 12,
+      "charge": 0
+    },
+    {
+      "name": "O",
+      "framework": true,
+      "print_to_output": true,
+      "element": "O",
+      "print_as": "O",
+      "mass": 16,
+      "charge": 0
+    },
+    {
+      "name": "Nt",
+      "framework": false,
+      "print_to_output": true,
+      "element": "N",
+      "print_as": "N",
+      "mass": 14,
+      "charge": -0.4
+    },
+    {
+      "name": "Nc",
+      "framework": false,
+      "print_to_output": true,
+      "element": "N",
+      "print_as": "N",
+      "mass": 0,
+      "charge": 0.8
+    },
+    {
+      "name": "Ot",
+      "framework": false,
+      "print_to_output": true,
+      "element": "O",
+      "print_as": "O",
+      "mass": 16,
+      "charge": -0.3
+    },
+    {
+      "name": "Cc",
+      "framework": false,
+      "print_to_output": true,
+      "element": "C",
+      "print_as": "C",
+      "mass": 12,
+      "charge": 0.6
+    },
+    {
+      "name": "Xg",
+      "framework": false,
+      "print_to_output": true,
+      "element": "Xe",
+      "print_as": "Xe",
+      "mass": 131,
+      "charge": 0
+    }
+  ],
+  "SelfInteractions": [
+    {
+      "name": "C",
+      "type": "lennard-jones",
+      "parameters": [
+        45,
+        3.5
+      ],
+      "source": "synthetic"
+    },
+    {
+      "name": "O",
+      "type": "lennard-jones",
+      "parameters": [
+        65,
+        3
+      ],
+      "source": "synthetic"
+    },
+    {
+      "name": "Nt",
+      "type": "lennard-jones",
+      "parameters": [
+        35,
+        3.3
+      ],
+      "source": "synthetic"
+    },
+    {
+      "name": "Nc",
+      "type": "none",
+      "parameters": [
+        0,
+        0
+      ],
+      "source": "synthetic"
+    },
+    {
+      "name": "Ot",
+      "type": "lennard-jones",
+      "parameters": [
+        70,
+        3.1
+      ],
+      "source": "synthetic"
+    },
+    {
+      "name": "Cc",
+      "type": "lennard-jones",
+      "parameters": [
+        30,
+        2.8
+      ],
+      "source": "synthetic"
+    },
+    {
+      "name": "Xg",
+      "type": "lennard-jones",
+      "parameters": [
+        210,
+        4
+      ],
+      "source": "synthetic"
+    }
+  ],
+  "MixingRule": "Lorentz-Berthelot",
+  "TruncationMethod": "shifted",
+  "TailCorrections": false
+}

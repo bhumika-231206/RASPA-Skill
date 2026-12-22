@@ -1,0 +1,15 @@
+{
+  "temperature_K": 298,
+  "pressures_Pa": [100000],
+  "feed": {"CO2": 0.2, "Xe": 0.7, "N2": 0.1},
+  "widom": ["CO2"],
+  "cutoff_A": 10,
+  "cycles": 100,
+  "initialization_cycles": 20,
+  "max_relative_error": 0.2,
+  "models": {
+    "N2": {"source": "NIST TraPPE N2 geometry only", "sites": ["Nt", "Nc", "Nt"], "distances_A": [0.55, 1.1, 0.55]},
+    "CO2": {"source": "toy linear geometry", "sites": ["Ot", "Cc", "Ot"], "distances_A": [1.16, 2.32, 1.16]},
+    "Xe": {"source": "toy single site", "sites": ["Xg"], "distances_A": []}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "CriticalTemperature": 290,
+  "CriticalPressure": 5800000,
+  "AcentricFactor": 0,
+  "Type": "rigid",
+  "pseudoAtoms": [
+    [
+      "Xg",
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  ]
+}
