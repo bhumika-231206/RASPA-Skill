@@ -2,7 +2,7 @@
 import math
 import re
 
-from audit import check, geometry, number
+from audit import check, geometry, number, positive
 
 
 def once(pattern, text):
@@ -125,3 +125,29 @@ def statistics(tail, c, job):
             block = parts[2::2][parts[1::2].index(name)]
             measure(block, name, r"Abs\. loading average", "mol/kg-framework")
     return results, flags
+
+
+def mixture_selectivity(row, feed):
+    """CO2/Xe selectivity for one status row and its corresponding audited feed."""
+    check("widom" in row and row["widom"] is None, "expected a GCMC task, not Widom")
+    check(row.get("state") in ("checked", "review"), "expected checked or review state")
+    pressure = positive(row.get("Pa"), "pressure Pa")
+    flags = row.get("flags")
+    check(isinstance(flags, list), "missing task review flags")
+    metrics = row.get("metrics")
+    check(isinstance(metrics, dict) and isinstance(feed, dict), "missing loadings or feed")
+
+    loadings = {}
+    for gas in ("CO2", "Xe"):
+        check(gas in metrics and gas in feed, f"missing {gas} loading or feed fraction")
+        metric = metrics[gas]
+        check(isinstance(metric, dict) and metric.get("unit") == "mol/kg-framework",
+              f"{gas} loading unit must be mol/kg-framework")
+        loadings[gas] = positive(metric.get("value"), gas + " absolute loading")
+    check(set(feed) == set(metrics), "feed and loading guest sets differ")
+    check(abs(sum(positive(y, gas + " feed fraction") for gas, y in feed.items()) - 1) < 1e-9,
+          "feed must sum to 1")
+
+    value = (loadings["CO2"] / loadings["Xe"]) / (feed["CO2"] / feed["Xe"])
+    return dict(value=positive(value, "CO2/Xe selectivity"), unit="dimensionless",
+                Pa=pressure, state=row["state"], flags=list(flags))

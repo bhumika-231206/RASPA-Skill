@@ -28,3 +28,31 @@ The cell multiplier along each axis is the ceiling of twice the cutoff divided b
 ## Comparing staged inputs
 
 Run `python3 scripts/workflow.py compare STUDY STEM GCMC_CASE WIDOM_CASE`. Each case needs `framework.cif`, `simulation.json`, `force_field.json` and the guest files it uses. The two simulation specifications must agree with the generator's profile, including explicit `UseChargesFrom` set to `CIF_File`. The input CIF, force field and relevant molecule files must match the study byte for byte. A mismatch may reflect formatting. Inspect differences before deciding on a rerun.
+
+
+## CO₂/Xe mixture selectivity
+
+For a single GCMC task at a specified pressure, define the CO₂-over-Xe
+adsorption selectivity as `S = (q_CO2 / q_Xe) / (y_CO2 / y_Xe)`, where
+`q` is the absolute loading in mol/kg-framework and `y` is the dimensionless
+feed mole fraction. The resulting selectivity is dimensionless. It is not an
+estimate of Xe recovery.
+
+Use `mixture_selectivity(row, feed)` from `scripts/validation.py`. Pass a task
+row from `workflow.status` and the audited feed map from that same task's study,
+not a feed from another run. The function returns a dictionary with `value`,
+`unit`, `Pa`, `state` and a copy of `flags`. Keep the original task and study
+with the result to retain its provenance.
+
+Only `checked` and `review` GCMC results are accepted. A review result remains
+flagged; the calculation does not establish convergence or propagate loading
+uncertainties. Widom and other task states, missing guests, non-matching guest
+sets, incompatible loading units, nonpositive or nonfinite CO₂/Xe loadings
+and invalid feed fractions raise `ValueError`. No epsilon is added to a zero
+loading or feed fraction.
+
+For synthetic loadings `q_CO2 = 2` and `q_Xe = 1` mol/kg-framework, with
+`y_CO2 = 0.25` and `y_Xe = 0.75`, the formula gives `2 / (1/3) = 6`.
+If Xe loading is zero, selectivity is undefined and the function rejects the
+record. This calculation also works with additional guests in the audited feed,
+using the CO₂ and Xe pair from the same mixture.
