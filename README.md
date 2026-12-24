@@ -1,6 +1,6 @@
 # RASPA-Skill
 
-[中文说明](README.zh-CN.md) · [Study format](references/study.md) · [Slurm and recovery](references/execution.md) · [SSH monitoring](references/cluster.md) · [MIT](LICENSE)
+[中文说明](README.zh-CN.md) · [Study format](references/study.md) · [Slurm and recovery](references/execution.md) · [SSH monitoring](references/cluster.md) · [MIT](LICENSE) · [Roadmap](ROADMAP.md) · [Discussions](https://github.com/yimi528/RASPA-Skill/discussions)
 
 A research skill for auditing RASPA3 adsorption studies and running high-throughput GCMC and Widom calculations. An agent turns the request into a study specification. Python scripts check the inputs, build an isolated run, and compare the simulation output with the requested conditions.
 
@@ -75,6 +75,12 @@ python3 -B scripts/replicas.py "$PRIVATE_DIR/run-a" "$PRIVATE_DIR/run-b"
 ```
 
 The comparison flags repeated seeds, different engine binaries, within-run warnings and nonoverlapping reported error ranges. For Widom simulations, the validator averages insertion weights across equal-length blocks and checks the reported excess chemical potential in both K and kJ/mol. A consistent result still needs a scientific convergence assessment.
+
+## Contribute
+
+[Choose a starter task](https://github.com/yimi528/RASPA-Skill/labels/good%20first%20issue) or read the [community invitation](community/INVITATION.md). The toy audit and offline tests run without cluster access. Comment on the issue before starting, then follow the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
+
+If you use RASPA-Skill in a study, see [CITATION.cff](CITATION.cff). Record the software commit or release and cite the engine and scientific models separately.
 
 ## Sharing results safely
 

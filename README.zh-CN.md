@@ -1,6 +1,6 @@
 # RASPA-Skill
 
-[English](README.md) · [输入规范](references/study.md) · [Slurm 与任务恢复](references/execution.md) · [SSH 监控](references/cluster.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [输入规范](references/study.md) · [Slurm 与任务恢复](references/execution.md) · [SSH 监控](references/cluster.md) · [MIT 许可证](LICENSE) · [社区路线图](ROADMAP.md) · [讨论区](https://github.com/yimi528/RASPA-Skill/discussions)
 
 RASPA-Skill 用于审计 RASPA3 吸附模拟参数、准备高通量计算和核查输出。Agent 将研究需求整理成可复核的配置，Python 脚本负责校验、执行和记录。
 
@@ -73,6 +73,12 @@ python3 -B scripts/replicas.py "$PRIVATE_DIR/run-a" "$PRIVATE_DIR/run-b"
 ```
 
 工具会标记重复的随机种子、引擎二进制文件差异、单次计算中的告警及互不重叠的误差范围。对 Widom 结果，核验器按等长分块平均插入权重，并检查以 K 和 kJ/mol 表示的超额化学势是否一致。通过这些检查后，仍需独立判断科学收敛性。
+
+## 参与社区
+
+欢迎阅读[中文招募](community/INVITATION.zh-CN.md)，或直接挑选[适合首次贡献的任务](https://github.com/yimi528/RASPA-Skill/labels/good%20first%20issue)。示例审计和离线测试无需超算账号。开始前请先在对应 Issue 下留言，并阅读[贡献指南](CONTRIBUTING.md)和[社区行为规范](CODE_OF_CONDUCT.md)。
+
+如果在研究中使用了本软件，请参考 [CITATION.cff](CITATION.cff)，记录使用的提交或版本，并单独引用模拟引擎和科学模型。
 
 ## 安全分享结果
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Usage questions
+    url: https://github.com/yimi528/RASPA-Skill/discussions/categories/q-a
+    about: Ask how to audit a study or interpret a result using a synthetic example.
+  - name: Discuss an idea
+    url: https://github.com/yimi528/RASPA-Skill/discussions/categories/ideas
+    about: Explore use cases and scope before opening an implementation request.

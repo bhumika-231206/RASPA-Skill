@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite RASPA-Skill if you use this software. Include the commit or release used in your analysis and cite the simulation engine and scientific models separately."
+title: "RASPA-Skill"
+type: software
+authors:
+  - name: "yimi528"
+    website: "https://github.com/yimi528"
+repository-code: "https://github.com/yimi528/RASPA-Skill"
+license: MIT
+keywords:
+  - molecular adsorption
+  - RASPA3
+  - GCMC
+  - Widom insertion
+  - Slurm

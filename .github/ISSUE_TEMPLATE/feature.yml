@@ -1,0 +1,28 @@
+name: Feature proposal
+description: Propose a specific improvement with a testable outcome.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use invented examples. Keep credentials, real paths, scheduler IDs and unpublished results out of this public form."
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: What are you trying to do, and where does the existing workflow fall short?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Smallest useful change
+      description: Suggest one deliverable, a sample interface and any compatibility concerns.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How to verify it
+      description: Describe an offline test, its expected output and a failure case.
+    validations:
+      required: true

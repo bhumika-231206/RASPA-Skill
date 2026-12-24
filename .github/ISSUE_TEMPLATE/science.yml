@@ -1,0 +1,28 @@
+name: Scientific validation
+description: Report a missed inconsistency, false alarm or incorrect physical interpretation.
+labels: ["scientific validation"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic or explicitly redistributable examples only. Keep unpublished work and all cluster details private."
+  - type: textarea
+    id: model
+    attributes:
+      label: Model and conditions
+      description: State the observable, units, model assumptions, software version and relevant settings.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Reference and expected result
+      description: Cite a public source or independent derivation. Explain the tolerance and how you chose it.
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: Reproduction and impact
+      description: Show a minimal case, the observed result and which conclusions could change.
+    validations:
+      required: true

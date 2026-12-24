@@ -1,0 +1,28 @@
+name: Bug report
+description: Reproduce a CLI, validation or scheduling failure with synthetic inputs.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "This report is public. Replace hostnames, accounts, paths and job IDs. Never attach a real run directory or private study."
+  - type: input
+    id: environment
+    attributes:
+      label: Versions and platform
+      description: Include the commit, Python version and operating system. Add engine or scheduler versions if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Smallest reproduction
+      description: Start from examples/toy if possible. Provide the input changes and commands, using simulated scheduler responses.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: Include the exit status and the shortest relevant sanitized output.
+    validations:
+      required: true
